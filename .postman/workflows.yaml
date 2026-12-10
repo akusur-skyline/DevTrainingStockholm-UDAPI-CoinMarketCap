@@ -1,0 +1,4 @@
+workflows:
+  syncSpecToCollection:
+    - spec: ../postman/specs/coinmarketcap.openapi.json
+      collection: ../postman/collections/CoinMarketCap Cached Data

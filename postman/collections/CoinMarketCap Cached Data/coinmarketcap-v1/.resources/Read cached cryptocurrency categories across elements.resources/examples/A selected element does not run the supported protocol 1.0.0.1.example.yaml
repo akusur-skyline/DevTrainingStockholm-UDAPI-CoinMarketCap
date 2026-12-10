@@ -1,0 +1,42 @@
+$kind: http-example
+name: A selected element does not run the supported protocol 1.0.0.1. No partial data returned.
+request:
+  url: "{{baseUrl}}/coinmarketcap/v1/categories?element=123/456&id=1&offset=0&limit=100"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  queryParams:
+    element: 123/456
+    id: "1"
+    offset: "0"
+    limit: "100"
+  pathVariables:
+    hostname: "{{hostname}}"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 409
+  statusText: Conflict
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "errors": [
+          {
+            "title": "string",
+            "detail": "string"
+          },
+          {
+            "title": "string",
+            "detail": "string"
+          }
+        ]
+      }
+order: 6000

@@ -1,0 +1,43 @@
+$kind: http-example
+name: "GET only. Script responses include Allow: GET; host-level rejection can differ."
+request:
+  url: "{{baseUrl}}/coinmarketcap/v1/categories?element=123/456&id=1&offset=0&limit=100"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  queryParams:
+    element: 123/456
+    id: "1"
+    offset: "0"
+    limit: "100"
+  pathVariables:
+    hostname: "{{hostname}}"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 405
+  statusText: Method Not Allowed
+  headers:
+    Allow: GET
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "errors": [
+          {
+            "title": "string",
+            "detail": "string"
+          },
+          {
+            "title": "string",
+            "detail": "string"
+          }
+        ]
+      }
+order: 5000

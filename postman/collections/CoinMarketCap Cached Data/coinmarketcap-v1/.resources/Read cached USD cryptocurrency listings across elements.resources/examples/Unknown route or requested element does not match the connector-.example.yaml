@@ -1,0 +1,43 @@
+$kind: http-example
+name: Unknown route or requested element does not match the connector.
+request:
+  url: "{{baseUrl}}/coinmarketcap/v1/listings?element=123/456&id=1&symbol=BTC&offset=0&limit=100"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  queryParams:
+    element: 123/456
+    id: "1"
+    symbol: BTC
+    offset: "0"
+    limit: "100"
+  pathVariables:
+    hostname: "{{hostname}}"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 404
+  statusText: Not Found
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "errors": [
+          {
+            "title": "string",
+            "detail": "string"
+          },
+          {
+            "title": "string",
+            "detail": "string"
+          }
+        ]
+      }
+order: 4000

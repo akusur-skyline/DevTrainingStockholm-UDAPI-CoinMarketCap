@@ -1,0 +1,35 @@
+$kind: collection
+description: "Read-only DataMiner User-Defined API. Reads tables 1000/1100 from Exercise HTTP CoinMarketCap 1.0.0.1 elements. Never calls CoinMarketCap, refreshes elements, or returns credentials. Configure each static route separately for the CoinMarketCapApi OnApiTrigger entry point. Empty body required. Queries are case-sensitive and single-valued; unknown or duplicate keys return 400. Each request reads current cached tables: offset pagination is not an immutable snapshot. All matching elements must be active and supported; no partial success is returned. HTTPS only. Token permissions and rate limiting are configured in DataMiner, outside the script."
+variables:
+  hostname: dataminer.example.invalid
+  baseUrl: https://{{hostname}}/api/custom
+  bearerToken: ""
+auth:
+  - id: da530de5-0ef6-4718-a1e4-229b82b882cf
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{bearerToken}}"
+scripts:
+  - type: http:afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Cached table read succeeds", () => pm.response.to.have.status(200));
+      pm.test("Paging envelope is consistent", () => {
+        const page = pm.response.json();
+        pm.expect(page.data).to.be.an("array");
+        pm.expect(page.limit).to.be.within(1, 500);
+        pm.expect(page.offset).to.be.at.least(0);
+        pm.expect(page.total).to.be.at.least(0);
+        pm.expect(page.data.length).to.equal(Math.max(0, Math.min(page.limit, page.total - page.offset)));
+        const next = page.offset + page.limit < page.total ? page.offset + page.limit : null;
+        pm.expect(page.nextOffset).to.equal(next);
+        pm.expect(Number.isNaN(Date.parse(page.retrievedAtUtc))).to.equal(false);
+        page.data.forEach(row => {
+          pm.expect(row.id).to.be.a("string").and.not.empty;
+          pm.expect(row.element.agentId).to.be.above(0);
+          pm.expect(row.element.elementId).to.be.above(0);
+          pm.expect(row.element.protocolVersion).to.equal("1.0.0.1");
+          pm.expect(row).not.to.have.property("apiKey");
+        });
+      });

@@ -1,0 +1,57 @@
+$kind: http-example
+name: "Rows sorted by agent ID, element ID, and ordinal primary key. Empty matches return data: []. Null numeric cells remain null; zero remains zero."
+request:
+  url: "{{baseUrl}}/coinmarketcap/v1/listings?element=123/456&id=1&symbol=BTC&offset=0&limit=100"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  queryParams:
+    element: 123/456
+    id: "1"
+    symbol: BTC
+    offset: "0"
+    limit: "100"
+  pathVariables:
+    hostname: "{{hostname}}"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "element": {
+              "agentId": 123,
+              "elementId": 456,
+              "name": "Training CoinMarketCap",
+              "protocolVersion": "1.0.0.1"
+            },
+            "id": "1",
+            "name": "Bitcoin",
+            "symbol": "BTC",
+            "rank": 1,
+            "priceUsd": 62000.25,
+            "marketCapUsd": 1000000,
+            "volume24hUsd": 200000,
+            "change24hPercent": -2.5,
+            "lastUpdated": "2026-11-09T12:00:00Z"
+          }
+        ],
+        "offset": 0,
+        "limit": 100,
+        "total": 1,
+        "nextOffset": null,
+        "retrievedAtUtc": "2026-11-09T12:01:00Z"
+      }
+order: 1000

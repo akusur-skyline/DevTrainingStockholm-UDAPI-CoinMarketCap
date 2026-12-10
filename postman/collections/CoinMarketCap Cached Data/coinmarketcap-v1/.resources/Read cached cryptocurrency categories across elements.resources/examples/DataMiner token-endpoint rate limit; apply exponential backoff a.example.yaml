@@ -1,0 +1,28 @@
+$kind: http-example
+name: DataMiner token/endpoint rate limit; apply exponential backoff and honor Retry-After when supplied. Host-defined response.
+request:
+  url: "{{baseUrl}}/coinmarketcap/v1/categories?element=123/456&id=1&offset=0&limit=100"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+  queryParams:
+    element: 123/456
+    id: "1"
+    offset: "0"
+    limit: "100"
+  pathVariables:
+    hostname: "{{hostname}}"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 429
+  statusText: Too Many Requests
+  headers:
+    Content-Type: text/plain
+  body:
+    type: text
+    content: ""
+order: 7000

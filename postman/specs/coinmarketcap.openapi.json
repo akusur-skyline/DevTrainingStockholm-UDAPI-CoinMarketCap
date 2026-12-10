@@ -1,0 +1,89 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CoinMarketCap cached element data",
+    "version": "1.0.0",
+    "description": "Read-only DataMiner User-Defined API. Reads tables 1000/1100 from Exercise HTTP CoinMarketCap 1.0.0.1 elements. Never calls CoinMarketCap, refreshes elements, or returns credentials. Configure each static route separately for the CoinMarketCapApi OnApiTrigger entry point. Empty body required. Queries are case-sensitive and single-valued; unknown or duplicate keys return 400. Each request reads current cached tables: offset pagination is not an immutable snapshot. All matching elements must be active and supported; no partial success is returned. HTTPS only. Token permissions and rate limiting are configured in DataMiner, outside the script."
+  },
+  "servers": [{ "url": "https://{hostname}/api/custom", "variables": { "hostname": { "default": "dataminer.example.invalid" } } }],
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/coinmarketcap/v1/listings": {
+      "get": {
+        "operationId": "getLatestListings",
+        "summary": "Read cached USD cryptocurrency listings across elements",
+        "parameters": [
+          { "$ref": "#/components/parameters/element" },
+          { "$ref": "#/components/parameters/id" },
+          { "name": "symbol", "in": "query", "description": "Exact case-insensitive trading symbol. Listings only.", "schema": { "type": "string", "minLength": 1, "maxLength": 128 }, "example": "BTC" },
+          { "$ref": "#/components/parameters/offset" },
+          { "$ref": "#/components/parameters/limit" }
+        ],
+        "responses": {
+          "200": { "description": "Rows sorted by agent ID, element ID, and ordinal primary key. Empty matches return data: []. Null numeric cells remain null; zero remains zero.", "content": { "application/json": { "schema": { "allOf": [{ "$ref": "#/components/schemas/Page" }, { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Listing" } } } }] }, "example": { "data": [{ "element": { "agentId": 123, "elementId": 456, "name": "Training CoinMarketCap", "protocolVersion": "1.0.0.1" }, "id": "1", "name": "Bitcoin", "symbol": "BTC", "rank": 1, "priceUsd": 62000.25, "marketCapUsd": 1000000, "volume24hUsd": 200000, "change24hPercent": -2.5, "lastUpdated": "2026-11-09T12:00:00Z" }], "offset": 0, "limit": 100, "total": 1, "nextOffset": null, "retrievedAtUtc": "2026-11-09T12:01:00Z" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "405": { "$ref": "#/components/responses/MethodNotAllowed" },
+          "409": { "$ref": "#/components/responses/UnsupportedVersion" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/coinmarketcap/v1/categories": {
+      "get": {
+        "operationId": "getCategories",
+        "summary": "Read cached cryptocurrency categories across elements",
+        "parameters": [{ "$ref": "#/components/parameters/element" }, { "$ref": "#/components/parameters/id" }, { "$ref": "#/components/parameters/offset" }, { "$ref": "#/components/parameters/limit" }],
+        "responses": {
+          "200": { "description": "Cached category rows; symbol is not a valid filter. Empty matches return data: [].", "content": { "application/json": { "schema": { "allOf": [{ "$ref": "#/components/schemas/Page" }, { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Category" } } } }] }, "example": { "data": [{ "element": { "agentId": 123, "elementId": 456, "name": "Training CoinMarketCap", "protocolVersion": "1.0.0.1" }, "id": "defi", "name": "DeFi", "title": "Decentralized Finance", "tokenCount": 50, "marketCapUsd": 123.5, "volume24hUsd": 456, "change24hPercent": -1.25 }], "offset": 0, "limit": 100, "total": 1, "nextOffset": null, "retrievedAtUtc": "2026-11-09T12:01:00Z" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "405": { "$ref": "#/components/responses/MethodNotAllowed" },
+          "409": { "$ref": "#/components/responses/UnsupportedVersion" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "description": "DataMiner API token scoped to these definitions. Keep secret outside Git; never use directly in browser code." } },
+    "parameters": {
+      "element": { "name": "element", "in": "query", "description": "Optional positive agentId/elementId. Missing or nonmatching element returns 404; omitted reads all matching elements.", "schema": { "type": "string", "pattern": "^[1-9][0-9]*/[1-9][0-9]*$" }, "example": "123/456" },
+      "id": { "name": "id", "in": "query", "description": "Exact case-sensitive table primary key.", "schema": { "type": "string", "minLength": 1, "maxLength": 128 }, "example": "1" },
+      "offset": { "name": "offset", "in": "query", "description": "Zero-based offset into filtered current rows. Follow nextOffset until null.", "schema": { "type": "integer", "minimum": 0, "maximum": 1000000, "default": 0 } },
+      "limit": { "name": "limit", "in": "query", "description": "Maximum returned rows; retrieval still reads whole cached tables.", "schema": { "type": "integer", "minimum": 1, "maximum": 500, "default": 100 } }
+    },
+    "schemas": {
+      "Element": { "type": "object", "required": ["agentId", "elementId", "name", "protocolVersion"], "properties": { "agentId": { "type": "integer" }, "elementId": { "type": "integer" }, "name": { "type": "string" }, "protocolVersion": { "type": "string", "example": "1.0.0.1" } } },
+      "Page": { "type": "object", "required": ["data", "offset", "limit", "total", "nextOffset", "retrievedAtUtc"], "properties": { "offset": { "type": "integer" }, "limit": { "type": "integer" }, "total": { "type": "integer", "description": "Count after filters, before pagination." }, "nextOffset": { "type": "integer", "nullable": true }, "retrievedAtUtc": { "type": "string", "format": "date-time", "description": "Retrieval time, not source freshness. See listing lastUpdated for quote time." } } },
+      "Listing": {
+        "type": "object",
+        "required": ["element", "id", "name", "symbol", "rank", "priceUsd", "marketCapUsd", "volume24hUsd", "change24hPercent", "lastUpdated"],
+        "properties": {
+          "element": { "$ref": "#/components/schemas/Element" }, "id": { "type": "string" }, "name": { "type": "string" }, "symbol": { "type": "string" },
+          "rank": { "type": "number", "nullable": true }, "priceUsd": { "type": "number", "nullable": true }, "marketCapUsd": { "type": "number", "nullable": true }, "volume24hUsd": { "type": "number", "nullable": true }, "change24hPercent": { "type": "number", "nullable": true },
+          "lastUpdated": { "type": "string", "description": "Unmodified connector timestamp; can be empty or unavailable." }
+        }
+      },
+      "Category": {
+        "type": "object",
+        "required": ["element", "id", "name", "title", "tokenCount", "marketCapUsd", "volume24hUsd", "change24hPercent"],
+        "properties": { "element": { "$ref": "#/components/schemas/Element" }, "id": { "type": "string" }, "name": { "type": "string" }, "title": { "type": "string" }, "tokenCount": { "type": "number", "nullable": true }, "marketCapUsd": { "type": "number", "nullable": true }, "volume24hUsd": { "type": "number", "nullable": true }, "change24hPercent": { "type": "number", "nullable": true } }
+      },
+      "Error": { "type": "object", "required": ["errors"], "properties": { "errors": { "type": "array", "items": { "type": "object", "required": ["title", "detail"], "properties": { "title": { "type": "string" }, "detail": { "type": "string" } } } } } }
+    },
+    "responses": {
+      "BadRequest": { "description": "Invalid, duplicate, unknown or inapplicable query parameter, or nonempty GET body.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "errors": [{ "title": "Invalid request", "detail": "limit must be an integer from 1 to 500." }] } } } },
+      "Unauthorized": { "description": "DataMiner endpoint rejected missing, invalid, disabled or out-of-scope bearer token before script execution. Host-defined error envelope." },
+      "NotFound": { "description": "Unknown route or requested element does not match the connector.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "MethodNotAllowed": { "description": "GET only. Script responses include Allow: GET; host-level rejection can differ.", "headers": { "Allow": { "schema": { "type": "string", "enum": ["GET"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "UnsupportedVersion": { "description": "A selected element does not run the supported protocol 1.0.0.1. No partial data returned.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "RateLimited": { "description": "DataMiner token/endpoint rate limit; apply exponential backoff and honor Retry-After when supplied. Host-defined response." },
+      "Unavailable": { "description": "A selected element is inactive, table unavailable/malformed, or DMS read failed. No partial data returned. Retry with bounded backoff.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    }
+  }
+}

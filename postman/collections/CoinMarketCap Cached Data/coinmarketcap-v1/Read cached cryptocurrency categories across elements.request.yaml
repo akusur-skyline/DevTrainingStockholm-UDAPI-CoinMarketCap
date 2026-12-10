@@ -1,0 +1,42 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/coinmarketcap/v1/categories?offset=0&limit=100"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: element
+    value: 123/456
+    disabled: true
+    description: Optional positive agentId/elementId. Missing or nonmatching element returns 404; omitted reads all matching elements.
+  - key: id
+    value: "1"
+    disabled: true
+    description: Exact case-sensitive table primary key.
+  - key: offset
+    value: "0"
+    disabled: false
+    description: Zero-based offset into filtered current rows. Follow nextOffset until null.
+  - key: limit
+    value: "100"
+    disabled: false
+    description: Maximum returned rows; retrieval still reads whole cached tables.
+pathVariables:
+  hostname: "{{hostname}}"
+settings: {}
+examples: ./.resources/Read cached cryptocurrency categories across elements.resources/examples
+order: 2000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Categories contain typed metrics and identities", () => {
+        const page = pm.response.json();
+        page.data.forEach(row => {
+          pm.expect(row).to.have.keys("element", "id", "name", "title", "tokenCount", "marketCapUsd", "volume24hUsd", "change24hPercent");
+          pm.expect(row.title).to.be.a("string");
+          ["tokenCount", "marketCapUsd", "volume24hUsd", "change24hPercent"].forEach(key => {
+            pm.expect(row[key] === null || typeof row[key] === "number").to.equal(true);
+          });
+        });
+      });
