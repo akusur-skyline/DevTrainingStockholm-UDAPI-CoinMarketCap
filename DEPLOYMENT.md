@@ -44,5 +44,6 @@ The Postman example files under `postman/` have paths of almost 300 characters, 
 | *Filename too long* when cloning or adding files on Windows | Run `git config core.longpaths true` in the repository, or clone with `git clone -c core.longpaths=true <url>`. |
 | The upload or deploy is rejected | The key is invalid or belongs to another DataMiner System. Create a new key for the right system and update the secret. |
 | The deploy times out after 900 seconds | The DataMiner System must be online and connected to dataminer.services. If it is only slow, raise `--deploy-timeout-in-seconds` in the workflow. |
+| *Deployment Failed with status Error* a few seconds after the deploy starts | DataMiner refused to install the package, most often because the DataMiner System is older than `MinimumRequiredDmVersion` in `CoinMarketCapApi/CoinMarketCapApi.csproj` (10.5.12.0, the first version with the `ResponseHeaders` the API returns). Upgrade the system, or check the deployment in the dataminer.services admin app for the exact reason. |
 | *Expected exactly one .dmapp* or *Expected 1 package(s)* | The build did not produce exactly one package. Check the build step log. |
 | A tag does not start a run | Only tags with four numbers (`A.B.C.D`) are built. |
