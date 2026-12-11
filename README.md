@@ -6,7 +6,7 @@ A read-only API over **cached DataMiner element tables**, not a proxy to CoinMar
 
 The official `dataminer-user-defined-api-project` template supplies the SDK project and XML. `Script.OnApiTrigger` adapts DataMiner's request to `ApiEndpoint`, which validates inputs before creating an `IDms` connection. `MarketData` reads entire tables through `IDms`, validates their version and shape, and maps only allowlisted columns. `ApiRequest` owns parsing and bounds. All DataMiner work stays synchronous on the entry-point thread.
 
-There are no sibling-repository dependencies. Target: **DataMiner 10.6.11 or later**, .NET Framework 4.8. The Automation Dev Pack is pinned to 10.6.10 (the API surface used is available there); `DataMinerSystem.Automation` is 1.2.1.3, Newtonsoft.Json is 13.0.4. Projects retain Skyline quality/security analyzers. The SDK's Automation target is x86; the offline NUnit host matches it.
+There are no sibling-repository dependencies. Target: **DataMiner 10.5.12 / 10.6.0 or later** (`MinimumRequiredDmVersion` 10.5.12.0: the endpoint sets `ResponseHeaders`, available from 10.5.12/10.6.0, and reads `QueryParameters`, available from 10.4.1/10.5.0), .NET Framework 4.8. The Automation Dev Pack is pinned to 10.6.10 (the API surface used is available there); `DataMinerSystem.Automation` is 1.2.1.3, Newtonsoft.Json is 13.0.4. Projects retain Skyline quality/security analyzers. The SDK's Automation target is x86; the offline NUnit host matches it.
 
 ## HTTP contract
 
