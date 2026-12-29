@@ -9,7 +9,6 @@ namespace CoinMarketCapApi
     internal static class MarketData
     {
         internal const string ProtocolName = "Exercise HTTP CoinMarketCap";
-        internal const string SupportedVersion = "1.0.0.1";
 
         internal static IReadOnlyDictionary<string, object>[] Read(IDms dms, ApiRequest request, bool listings)
         {
@@ -34,11 +33,6 @@ namespace CoinMarketCapApi
             if (string.Equals(version, "Production", StringComparison.OrdinalIgnoreCase))
             {
                 version = dms.GetProtocol(ProtocolName, version).ReferencedVersion;
-            }
-
-            if (!string.Equals(version, SupportedVersion, StringComparison.Ordinal))
-            {
-                throw new ApiRequestException(409, "A selected element uses an unsupported protocol version. Expected 1.0.0.1.");
             }
 
             if (element.State != ElementState.Active)

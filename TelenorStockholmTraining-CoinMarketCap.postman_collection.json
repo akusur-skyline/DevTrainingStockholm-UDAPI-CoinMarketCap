@@ -1,0 +1,208 @@
+{
+  "info": {
+    "_postman_id": "a72434a7-8119-4b1e-9ee7-2f37b1f9dfca",
+    "name": "TelenorStockholmTraining-CoinMarketCap",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "40309285"
+  },
+  "item": [
+    {
+      "name": "CoinMarketCap",
+      "item": [
+        {
+          "name": "Category",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-CMC_PRO_API_KEY",
+                "value": "829bcff89b2a4f09839dfacc69fc8c6b",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://pro-api.coinmarketcap.com/v1/cryptocurrency/category?id=6051a82066fc1b42617d6dc0",
+              "protocol": "https",
+              "host": [
+                "pro-api",
+                "coinmarketcap",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "cryptocurrency",
+                "category"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "6051a82066fc1b42617d6dc0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Latest Listings",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-CMC_PRO_API_KEY",
+                "value": "829bcff89b2a4f09839dfacc69fc8c6b",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://pro-api.coinmarketcap.com/v3/cryptocurrency/listings/latest",
+              "protocol": "https",
+              "host": [
+                "pro-api",
+                "coinmarketcap",
+                "com"
+              ],
+              "path": [
+                "v3",
+                "cryptocurrency",
+                "listings",
+                "latest"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Categories",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-CMC_PRO_API_KEY",
+                "value": "829bcff89b2a4f09839dfacc69fc8c6b",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://pro-api.coinmarketcap.com/v1/cryptocurrency/categories",
+              "protocol": "https",
+              "host": [
+                "pro-api",
+                "coinmarketcap",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "cryptocurrency",
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "DataMiner",
+      "item": [
+        {
+          "name": "Listings",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{dma_host}}/api/custom/coinmarketcap/v1/listings",
+              "host": [
+                "{{dma_host}}"
+              ],
+              "path": [
+                "api",
+                "custom",
+                "coinmarketcap",
+                "v1",
+                "listings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Categories",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{dma_host}}/api/custom/coinmarketcap/v1/categories",
+              "host": [
+                "{{dma_host}}"
+              ],
+              "path": [
+                "api",
+                "custom",
+                "coinmarketcap",
+                "v1",
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "auth_secret_10l9",
+      "secret": true
+    },
+    {
+      "key": "auth_secret_0z4b",
+      "secret": true
+    },
+    {
+      "key": "dma_host",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "secret": true,
+      "source": {
+        "provider": "postman",
+        "postman": {
+          "type": "local",
+          "secretId": "668055a6-6f20-4e12-aae1-7cd1ccc0e32b",
+          "vaultId": "local"
+        }
+      }
+    }
+  ]
+}
